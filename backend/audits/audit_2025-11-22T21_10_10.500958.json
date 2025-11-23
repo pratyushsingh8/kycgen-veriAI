@@ -1,0 +1,6 @@
+{
+  "decision": "REVIEW",
+  "score": 0.511,
+  "explanation": "Score 0.511 (face:0.252, ocr:0.950, intent:0.500) thr=0.75",
+  "face_score": 0.252
+}

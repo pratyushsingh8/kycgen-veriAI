@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {"name":"face_match","weight":0.5,"threshold_distance":0.40},
+    {"name":"ocr_confidence","weight":0.3,"threshold":0.90},
+    {"name":"intent_confidence","weight":0.2,"threshold":0.70}
+  ],
+  "pass_score": 0.75
+}

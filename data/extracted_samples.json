@@ -1,0 +1,72 @@
+[
+  {
+    "sample_file": "id_1.jpg",
+    "uploaded_filename": "20b0b4e253ba4093a0e12712f9d3e122_id_1.jpg",
+    "ocr": {
+      "raw_text": "Name: Asha Patel DOB 1997-04-26 ID IDIOOOOO"
+    }
+  },
+  {
+    "sample_file": "id_10.jpg",
+    "uploaded_filename": "543982b2885c40e4a24e92054cb6da96_id_10.jpg",
+    "ocr": {
+      "raw_text": "Name: Anita Roy DOB 1993-01-17 ID IDIOOO09"
+    }
+  },
+  {
+    "sample_file": "id_2.jpg",
+    "uploaded_filename": "96d7be8a702446a59b95ae9e9d375171_id_2.jpg",
+    "ocr": {
+      "raw_text": "Name: Ravi Kumal DOB 1998-05-21 ID IDIOOOOI"
+    }
+  },
+  {
+    "sample_file": "id_3.jpg",
+    "uploaded_filename": "1d0170c036074f0cb861475e20906651_id_3.jpg",
+    "ocr": {
+      "raw_text": "Name: Neha Singh DOB 1992-06-17 ID IDIOOOO2"
+    }
+  },
+  {
+    "sample_file": "id_4.jpg",
+    "uploaded_filename": "d80781225bae44f683fbf757a27e3af9_id_4.jpg",
+    "ocr": {
+      "raw_text": "Name: Arjun Pao DOB 1998-03-15 ID ID1OOOO3"
+    }
+  },
+  {
+    "sample_file": "id_5.jpg",
+    "uploaded_filename": "d8226481dbdd467ea00d6088b9fe947a_id_5.jpg",
+    "ocr": {
+      "raw_text": "Name: Divya Iyer DOB 1991-08-10 ID IDIOOO004"
+    }
+  },
+  {
+    "sample_file": "id_6.jpg",
+    "uploaded_filename": "2569044ffd61455db7bded553ef21ad8_id_6.jpg",
+    "ocr": {
+      "raw_text": "Name: Karan Shah DOB 1996-09-14 ID IDIOOOO5"
+    }
+  },
+  {
+    "sample_file": "id_7.jpg",
+    "uploaded_filename": "d45e00821a0e44919f56a49724dd4c0c_id_7.jpg",
+    "ocr": {
+      "raw_text": "Name: Priya N DOB 1991-02-16 ID IDIOOO0G"
+    }
+  },
+  {
+    "sample_file": "id_8.jpg",
+    "uploaded_filename": "751cd1bfd6d84366b82b36e9c380e187_id_8.jpg",
+    "ocr": {
+      "raw_text": "Name: Sana Khan DOB 1996-03-11 ID IDIOOOO7"
+    }
+  },
+  {
+    "sample_file": "id_9.jpg",
+    "uploaded_filename": "31ed3d92b88449afbcfae89cae84792f_id_9.jpg",
+    "ocr": {
+      "raw_text": "Name: Vikram DOB 1990-08-19 ID IDIOO008"
+    }
+  }
+]

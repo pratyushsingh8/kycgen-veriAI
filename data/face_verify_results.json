@@ -1,0 +1,82 @@
+[
+  {
+    "id": "id_1.jpg",
+    "selfie": "selfie_1.jpg",
+    "result": {
+      "distance": 0.193027,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_2.jpg",
+    "selfie": "selfie_2.jpg",
+    "result": {
+      "distance": 0.168704,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_3.jpg",
+    "selfie": "selfie_3.jpg",
+    "result": {
+      "distance": 0.191914,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_4.jpg",
+    "selfie": "selfie_4.jpg",
+    "result": {
+      "distance": 0.173174,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_5.jpg",
+    "selfie": "selfie_5.jpg",
+    "result": {
+      "distance": 0.167908,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_6.jpg",
+    "selfie": "selfie_6.jpg",
+    "result": {
+      "distance": 0.191093,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_7.jpg",
+    "selfie": "selfie_7.jpg",
+    "result": {
+      "distance": 0.241448,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_8.jpg",
+    "selfie": "selfie_8.jpg",
+    "result": {
+      "distance": 0.160814,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_9.jpg",
+    "selfie": "selfie_9.jpg",
+    "result": {
+      "distance": 0.18616,
+      "verified": true
+    }
+  },
+  {
+    "id": "id_10.jpg",
+    "selfie": "selfie_10.jpg",
+    "result": {
+      "distance": 0.194008,
+      "verified": true
+    }
+  }
+]

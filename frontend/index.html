@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KYCGen — Team VeriAI (Demo UI)</title>
+
+  <!-- Bootstrap (fast & reliable) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --accent: #0d6efd;
+      --muted: #6c757d;
+      --card-radius: 12px;
+    }
+    body { background:#f7f9fc; }
+    .card-lg { border-radius:var(--card-radius); box-shadow: 0 6px 18px rgba(18,38,63,0.06); }
+    .preview-img { width:100%; max-height:220px; object-fit:contain; border-radius:8px; background:#fff; padding:6px; }
+    .step-dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:6px; }
+    .pass { color: #0f5132; background:#d1e7dd; padding:8px 12px; border-radius:8px; display:inline-block; }
+    .review { color:#664d03; background:#fff3cd; padding:8px 12px; border-radius:8px; display:inline-block; }
+    .fail { color:#842029; background:#f8d7da; padding:8px 12px; border-radius:8px; display:inline-block; }
+    pre.small { font-size:0.85rem; background:#fff; padding:10px; border-radius:8px; max-height:160px; overflow:auto; }
+    .muted { color:var(--muted); font-size:0.9rem; }
+    .inline-input { min-width:200px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-light bg-white shadow-sm mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="#">KYCGen — Team VeriAI</a>
+      <div class="muted">Round-2 Demo </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="row g-4">
+
+      <!-- LEFT: Upload + Controls -->
+      <div class="col-lg-4">
+        <div class="card card-lg p-3">
+          <h5 class="mb-2">1 — Upload Documents</h5>
+          <div class="mb-2">
+            <label class="form-label">ID document (front)</label>
+            <input id="idFile" class="form-control" type="file" accept="image/*" />
+            <small class="text-muted">PNG / JPG recommended</small>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Selfie photo</label>
+            <input id="selfieFile" class="form-control" type="file" accept="image/*" />
+          </div>
+
+          <div class="d-grid gap-2">
+            <button id="runBtn" class="btn btn-primary">Run KYC Flow</button>
+            <button id="clearBtn" class="btn btn-outline-secondary">Clear</button>
+          </div>
+
+          <hr />
+
+          <div id="uploadPreview" class="mt-2" style="display:none;">
+            <h6 class="mb-1">Preview</h6>
+            <div class="row g-2">
+              <div class="col-6">
+                <img id="idPreview" class="preview-img" src="/mnt/data/ba112c69-e44d-4633-8999-b42f496bbbc1.png" alt="ID preview">
+                <div class="muted text-center small mt-1">ID</div>
+              </div>
+              <div class="col-6">
+                <img id="selfiePreview" class="preview-img" src="/mnt/data/ba112c69-e44d-4633-8999-b42f496bbbc1.png" alt="Selfie preview">
+                <div class="muted text-center small mt-1">Selfie</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <h6 class="mb-1">Progress</h6>
+            <div id="progressList" class="muted">
+              <div><span class="step-dot" id="dot-upload" style="background:#c6d8ff"></span>Uploaded</div>
+              <div><span class="step-dot" id="dot-ocr" style="background:#c6d8ff"></span>OCR extracted</div>
+              <div><span class="step-dot" id="dot-llm" style="background:#c6d8ff"></span>Intent check</div>
+              <div><span class="step-dot" id="dot-decision" style="background:#c6d8ff"></span>Decision</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick notes -->
+        <div class="card card-lg p-3 mt-3">
+          <h6>Quick notes</h6>
+          <ul>
+            <li class="muted">All PII is masked in logs. Use sample data for demo.</li>
+            <li class="muted">Switch to real OpenAI by setting <code>OPENAI_API_KEY</code> in backend.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- MIDDLE: OCR / Questions -->
+      <div class="col-lg-5">
+        <div class="card card-lg p-3">
+          <h5 class="mb-3">2 — Extracted Fields</h5>
+
+          <div id="fieldsArea" style="display:none;">
+            <div class="mb-2">
+              <label class="form-label">Name</label>
+              <input id="fieldName" class="form-control inline-input" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">DOB</label>
+              <input id="fieldDOB" class="form-control inline-input" />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">ID Number</label>
+              <input id="fieldIDNo" class="form-control inline-input" />
+            </div>
+
+            <div class="d-flex gap-2 mt-2">
+              <button id="saveFieldsBtn" class="btn btn-outline-primary">Save Fields</button>
+              <button id="regenerateQ" class="btn btn-outline-secondary">Regenerate Questions</button>
+            </div>
+          </div>
+
+          <div id="ocrEmpty" class="text-muted">No document processed yet.</div>
+        </div>
+
+        <div class="card card-lg p-3 mt-3">
+          <h5 class="mb-3">3 — Verification Questions</h5>
+          <div id="questionsWrap" style="min-height:120px;">
+            <div class="muted">Questions will appear here after extraction.</div>
+          </div>
+
+          <div class="mt-3 d-grid gap-2">
+            <button id="assessBtn" class="btn btn-primary">Assess Answers</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Decision & Audit -->
+      <div class="col-lg-3">
+        <div class="card card-lg p-3">
+          <h5>Decision</h5>
+          <div id="decisionBadge" class="mb-2"><span class="muted">No decision yet</span></div>
+          <pre id="decisionJSON" class="small">No result</pre>
+
+          <div class="mt-3">
+            <button id="downloadAudit" class="btn btn-outline-success w-100">Download Audit JSON</button>
+          </div>
+
+          <hr />
+
+          <h6 class="mt-3">Audit history</h6>
+          <div id="auditList" class="muted small">No audits yet</div>
+        </div>
+
+        <div class="card card-lg p-3 mt-3">
+          <h6>Demo screenshot</h6>
+          <img src="demo.png" class="preview-img" alt="demo screenshot">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- JS: Bootstrap + logic -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/*
+  Improved frontend script.
+  - Uses same backend routes as before (http://127.0.0.1:8000/...)
+  - Replace API_BASE if you serve backend remotely.
+*/
+const API_BASE = 'http://127.0.0.1:8000';
+
+// UI elements
+const idFile = document.getElementById('idFile');
+const selfieFile = document.getElementById('selfieFile');
+const idPreview = document.getElementById('idPreview');
+const selfiePreview = document.getElementById('selfiePreview');
+const runBtn = document.getElementById('runBtn');
+const clearBtn = document.getElementById('clearBtn');
+const uploadPreview = document.getElementById('uploadPreview');
+const fieldsArea = document.getElementById('fieldsArea');
+const ocrEmpty = document.getElementById('ocrEmpty');
+const fields = { name: '', dob: '', idno: '' };
+const fieldName = document.getElementById('fieldName');
+const fieldDOB = document.getElementById('fieldDOB');
+const fieldIDNo = document.getElementById('fieldIDNo');
+const saveFieldsBtn = document.getElementById('saveFieldsBtn');
+const regenerateQ = document.getElementById('regenerateQ');
+const questionsWrap = document.getElementById('questionsWrap');
+const assessBtn = document.getElementById('assessBtn');
+const decisionBadge = document.getElementById('decisionBadge');
+const decisionJSON = document.getElementById('decisionJSON');
+const downloadAudit = document.getElementById('downloadAudit');
+const auditList = document.getElementById('auditList');
+
+let uploadedIdFile = null, uploadedSelfieFile = null;
+let uploadedIdName = null, uploadedSelfieName = null;
+let lastAuditPath = null;
+
+// helper: file preview
+function previewFile(inputEl, imgEl) {
+  const f = inputEl.files && inputEl.files[0];
+  if (!f) return false;
+  const url = URL.createObjectURL(f);
+  imgEl.src = url;
+  return true;
+}
+
+idFile.addEventListener('change', ()=>{ if(previewFile(idFile, idPreview)) { uploadPreview.style.display='block'; }});
+selfieFile.addEventListener('change', ()=>{ if(previewFile(selfieFile, selfiePreview)) { uploadPreview.style.display='block'; }});
+
+// small helper to set progress dot
+function setStepDot(id, color) {
+  const el = document.getElementById(id);
+  if (el) el.style.background = color;
+}
+
+// clear UI
+clearBtn.onclick = ()=>{
+  idFile.value = ''; selfieFile.value = '';
+  idPreview.src = '/mnt/data/ba112c69-e44d-4633-8999-b42f496bbbc1.png';
+  selfiePreview.src = '/mnt/data/ba112c69-e44d-4633-8999-b42f496bbbc1.png';
+  uploadPreview.style.display = 'none';
+  fieldsArea.style.display = 'none';
+  ocrEmpty.style.display = 'block';
+  questionsWrap.innerHTML = '<div class="muted">Questions will appear here after extraction.</div>';
+  decisionBadge.innerHTML = '<span class="muted">No decision yet</span>';
+  decisionJSON.innerText = 'No result';
+};
+
+// run KYC Flow
+runBtn.onclick = async () => {
+  try {
+    if (!(idFile.files[0] && selfieFile.files[0])) {
+      alert('Please select both ID and selfie images.');
+      return;
+    }
+    runBtn.disabled = true;
+    runBtn.innerText = 'Uploading...';
+
+    // upload ID
+    const f1 = new FormData(); f1.append('file', idFile.files[0]);
+    const res1 = await fetch(API_BASE + '/upload', { method:'POST', body: f1 });
+    if (!res1.ok) throw new Error('Upload ID failed: ' + await res1.text());
+    const j1 = await res1.json(); uploadedIdName = j1.filename;
+
+    setStepDot('dot-upload', '#4dabf7');
+
+    // upload selfie
+    const f2 = new FormData(); f2.append('file', selfieFile.files[0]);
+    const res2 = await fetch(API_BASE + '/upload', { method:'POST', body: f2 });
+    if (!res2.ok) throw new Error('Upload selfie failed: ' + await res2.text());
+    const j2 = await res2.json(); uploadedSelfieName = j2.filename;
+
+    setStepDot('dot-upload', '#2ca44f');
+
+    runBtn.innerText = 'Running OCR...';
+
+    // call OCR
+    const ext = await fetch(API_BASE + '/extract', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ filename: uploadedIdName })
+    });
+    if (!ext.ok) {
+      const t = await ext.text(); throw new Error('OCR failed: ' + t);
+    }
+    const exj = await ext.json();
+    // parsed best-effort extraction: try to find Name / DOB / ID
+    const raw = exj.raw_text || '';
+    fieldName.value = (raw.match(/Name[:\s\-]*([A-Z][A-Za-z .'-]{2,})/i) || [,''])[1] || '';
+    fieldDOB.value = (raw.match(/\d{4}-\d{1,2}-\d{1,2}/) || [,''])[0] || '';
+    fieldIDNo.value = (raw.match(/ID[:\s\-]*([A-Z0-9]+)/i) || [,''])[1] || '';
+
+    fieldsArea.style.display = 'block';
+    ocrEmpty.style.display = 'none';
+    setStepDot('dot-ocr', '#2ca44f');
+
+    runBtn.innerText = 'Generating Questions...';
+
+    // generate questions
+    const qresp = await fetch(API_BASE + '/intent/questions', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ extracted: raw })
+    });
+    let qj = {};
+    try { qj = await qresp.json(); } catch(e){ qj = {questions:['Please confirm name','Please confirm DOB']}; }
+    renderQuestions(qj.questions || qj);
+
+    setStepDot('dot-llm', '#2ca44f');
+    runBtn.innerText = 'Flow complete.';
+    runBtn.disabled = false;
+  } catch (err) {
+    alert('Error: ' + err.message);
+    runBtn.disabled = false;
+    runBtn.innerText = 'Run KYC Flow';
+    console.error(err);
+  }
+};
+
+function renderQuestions(questions){
+  questionsWrap.innerHTML = '';
+  if (!questions || !questions.length) {
+    questionsWrap.innerHTML = '<div class="muted">No questions returned.</div>';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  questions.forEach((q, i)=>{
+    const div = document.createElement('div');
+    div.className = 'mb-2';
+    div.innerHTML = `<label class="form-label">${q}</label><input class="form-control answerInput" data-idx="${i}">`;
+    frag.appendChild(div);
+  });
+  questionsWrap.appendChild(frag);
+}
+
+saveFieldsBtn.onclick = ()=>{
+  // Save edited fields to memory
+  fields.name = fieldName.value.trim();
+  fields.dob = fieldDOB.value.trim();
+  fields.idno = fieldIDNo.value.trim();
+  alert('Fields saved.');
+};
+
+regenerateQ.onclick = async ()=>{
+  const raw = fieldName.value + ' ' + fieldDOB.value + ' ' + fieldIDNo.value;
+  const qresp = await fetch(API_BASE + '/intent/questions', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ extracted: raw })
+  });
+  let qj = {};
+  try { qj = await qresp.json(); } catch(e){ qj = {questions:['Please confirm name','Please confirm DOB']}; }
+  renderQuestions(qj.questions || qj);
+};
+
+assessBtn.onclick = async ()=>{
+  try {
+    const inputs = document.querySelectorAll('.answerInput');
+    const arr = Array.from(inputs).map(i=>i.value || '');
+    assessBtn.disabled = true;
+    assessBtn.innerText = 'Assessing...';
+
+    // call assess
+    const ares = await fetch(API_BASE + '/intent/assess', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ extracted: fieldName.value + ' ' + fieldDOB.value + ' ' + fieldIDNo.value, answers: arr })
+    });
+    const assj = await ares.json();
+
+    // face verify
+    const fres = await fetch(API_BASE + '/face-verify', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ id_image: uploadedIdName, selfie: uploadedSelfieName })
+    });
+    const facej = await fres.json();
+
+    // decision
+    const dec = await fetch(API_BASE + '/decision', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ face_result: facej, ocr_conf: 0.95, intent_conf: assj.intent_confidence || assj.intent_confidence || 0.5 })
+    });
+    const decj = await dec.json();
+    lastAuditPath = decj.audit_path || null;
+
+    // render decision
+    decisionJSON.innerText = JSON.stringify({ face: facej, assess: assj, decision: decj }, null, 2);
+    renderDecisionBadge(decj.decision);
+
+    // update audit history (quick)
+    addAuditEntry(decj.audit_path || (new Date()).toISOString());
+
+    assessBtn.disabled = false;
+    assessBtn.innerText = 'Assess Answers';
+  } catch (err) {
+    alert('Assessment error: ' + (err.message || err));
+    console.error(err);
+    assessBtn.disabled = false;
+    assessBtn.innerText = 'Assess Answers';
+  }
+};
+
+function renderDecisionBadge(dec){
+  if (!dec) { decisionBadge.innerHTML = '<span class="muted">No decision</span>'; return; }
+  if (dec === 'PASS') {
+    decisionBadge.innerHTML = '<span class="pass">PASS</span>';
+  } else if (dec === 'REVIEW') {
+    decisionBadge.innerHTML = '<span class="review">REVIEW</span>';
+  } else {
+    decisionBadge.innerHTML = '<span class="fail">FAIL</span>';
+  }
+}
+
+downloadAudit.onclick = () => {
+  if (!lastAuditPath) {
+    alert('No audit available yet.');
+    return;
+  }
+
+  // Extract filename only
+  const parts = lastAuditPath.split(/[/\\]+/);
+  const file = parts[parts.length - 1];
+
+  // Use new backend endpoint
+  const url = API_BASE + '/audit/' + file;
+
+  window.open(url, '_blank');
+};
+
+
+function addAuditEntry(path){
+  const item = document.createElement('div');
+  item.innerText = path;
+  auditList.prepend(item);
+}
+</script>
+</body>
+</html>

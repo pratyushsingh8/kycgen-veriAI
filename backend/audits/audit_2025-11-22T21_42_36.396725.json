@@ -1,0 +1,6 @@
+{
+  "decision": "PASS",
+  "score": 0.8034614999999999,
+  "explanation": "Score 0.803 (face:0.837, ocr:0.950, intent:0.500) thr=0.75",
+  "face_score": 0.836923
+}
